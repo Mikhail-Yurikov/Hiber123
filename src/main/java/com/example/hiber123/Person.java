@@ -22,6 +22,8 @@ public class Person {
     private String phoneNumber;
 
     @Column(name = "city")
+
+
     private String city;
 
     // Конструкторы
