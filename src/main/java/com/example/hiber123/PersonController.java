@@ -14,6 +14,10 @@ public class PersonController {
     public PersonController(PersonRepository personRepository) {
         this.personRepository = personRepository;
     }
+    @GetMapping()
+    public String hello(){
+        return "Привет всем не авторизованным!";
+    }
 
     // CRUD операции
     @GetMapping("/{name}/{surname}/{age}")
