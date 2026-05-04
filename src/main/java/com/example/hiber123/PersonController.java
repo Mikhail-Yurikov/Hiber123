@@ -1,5 +1,9 @@
 package com.example.hiber123;
+
+import jakarta.annotation.security.RolesAllowed;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,13 +18,16 @@ public class PersonController {
     public PersonController(PersonRepository personRepository) {
         this.personRepository = personRepository;
     }
+
     @GetMapping()
-    public String hello(){
+    @Secured("ROLE_READ")
+    public String hello() {
         return "Привет всем не авторизованным!";
     }
 
     // CRUD операции
     @GetMapping("/{name}/{surname}/{age}")
+    @RolesAllowed("ROLE_WRITE")
     public ResponseEntity<Person> getPersonById(
             @PathVariable String name,
             @PathVariable String surname,
@@ -65,6 +72,7 @@ public class PersonController {
     }
 
     @GetMapping("/by-city")
+    @PreAuthorize("hasRole('ROLE_WRITE') or hasRole('ROLE_DELETE')")
     public ResponseEntity<List<Person>> getPersonsByCity(@RequestParam String city) {
         List<Person> persons = personRepository.findByCity(city);
         return ResponseEntity.ok(persons);
@@ -77,6 +85,7 @@ public class PersonController {
     }
 
     @GetMapping("/by-name-and-surname")
+    @PreAuthorize("#name == authentication.principal.username")
     public ResponseEntity<Optional<Person>> getPersonByNameAndSurname(
             @RequestParam String name,
             @RequestParam String surname) {
